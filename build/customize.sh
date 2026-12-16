@@ -36,6 +36,15 @@ fi
 
 echo "[customize] target: $QCOW2"
 
+# Boot layout of the upstream disk, logged for every build (cheap, and the
+# first thing to read when the serial console step below fails).
+# shellcheck disable=SC2016  # $f expands in the guest shell, not here
+virt-customize -a "$QCOW2" --no-network \
+  --run-command 'echo "--- boot packages"; rpm -qa | grep -Ei "^(grub|shim|systemd-boot|systemd-ukify|kernel|dracut|grubby)" | sort' \
+  --run-command 'echo "--- /etc/kernel/cmdline"; cat /etc/kernel/cmdline 2>/dev/null || echo none; echo "--- /etc/default/grub"; cat /etc/default/grub 2>/dev/null || echo none' \
+  --run-command 'echo "--- /boot"; find /boot -maxdepth 4 2>/dev/null | head -60' \
+  --run-command 'echo "--- BLS entries"; for f in /boot/loader/entries/*.conf /boot/efi/loader/entries/*.conf; do [ -f "$f" ] && { echo "$f"; cat "$f"; }; done; true'
+
 # shellcheck disable=SC2016  # $u expands in the guest shell, not here
 virt-customize -a "$QCOW2" \
   --run-command 'dnf install -y cloud-init cloud-utils-growpart qemu-guest-agent openssh-server sudo' \
