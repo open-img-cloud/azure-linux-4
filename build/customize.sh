@@ -7,7 +7,9 @@
 # Its exact package set is not documented, so every step below is
 # idempotent: packages already present are left as they are.
 #
-#   - cloud-init + growpart: OpenStack / Proxmox provisioning, root growth
+#   - cloud-init + growpart: OpenStack / Proxmox provisioning, root growth.
+#     Units enabled by file: cloud-init >= 24.3 (25.2 here) replaced
+#     cloud-init.service with cloud-init-main and cloud-init-network
 #   - qemu-guest-agent: filesystem freeze for snapshots, IP reporting
 #   - WALinuxAgent removed if present: it would fight cloud-init outside Azure
 #   - serial console on ttyS0, in the boot entries and /etc/default/grub
@@ -34,11 +36,13 @@ fi
 
 echo "[customize] target: $QCOW2"
 
+# shellcheck disable=SC2016  # $u expands in the guest shell, not here
 virt-customize -a "$QCOW2" \
   --run-command 'dnf install -y cloud-init cloud-utils-growpart qemu-guest-agent openssh-server sudo' \
   --run-command 'rpm -q cloud-init cloud-utils-growpart qemu-guest-agent openssh-server' \
   --run-command 'if rpm -q WALinuxAgent >/dev/null 2>&1; then dnf remove -y WALinuxAgent; fi' \
-  --run-command 'systemctl enable cloud-init-local.service cloud-init.service cloud-config.service cloud-final.service sshd.service qemu-guest-agent.service' \
+  --run-command 'for u in cloud-init-local cloud-init-main cloud-init-network cloud-init cloud-config cloud-final; do if [ -f /usr/lib/systemd/system/$u.service ]; then systemctl enable $u.service; fi; done' \
+  --run-command 'systemctl enable sshd.service qemu-guest-agent.service' \
   --run-command 'command -v grubby >/dev/null || { echo "grubby missing, serial console not set" >&2; exit 1; }' \
   --run-command 'grubby --update-kernel=ALL --args="console=tty0 console=ttyS0,115200n8"' \
   --run-command 'if [ -f /etc/default/grub ]; then grep -q "console=ttyS0" /etc/default/grub || sed -i -E "s/^(GRUB_CMDLINE_LINUX=\"[^\"]*)/\\1 console=tty0 console=ttyS0,115200n8/" /etc/default/grub; fi' \
