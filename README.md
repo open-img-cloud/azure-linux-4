@@ -9,7 +9,7 @@
   <a href="https://github.com/open-img-cloud/azure-linux-4/actions/workflows/release.yml"><img alt="Release" src="https://github.com/open-img-cloud/azure-linux-4/actions/workflows/release.yml/badge.svg"></a>
   <a href="https://openimages.cloud/verify/"><img alt="Signed with Sigstore cosign" src="https://img.shields.io/badge/signed-Sigstore%20cosign-2459c4"></a>
   <a href="https://openimages.cloud/quality/"><img alt="Boot-tested on OpenStack" src="https://img.shields.io/badge/boot--tested-OpenStack-2459c4"></a>
-  <a href="LICENSE"><img alt="License GPL-2.0" src="https://img.shields.io/badge/license-GPL--2.0-555"></a>
+  <a href="LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/license-MIT-555"></a>
 </p>
 
 <p align="center">
@@ -119,8 +119,7 @@ workflows calling the shared pipeline in
 
 ## License
 
-The build tooling in this repository is under [GPL-2.0](LICENSE). The image keeps the licensing
-terms of Azure Linux: the distribution itself is published by Microsoft under the
-[MIT license](https://github.com/microsoft/azurelinux/blob/4.0/LICENSE), and each package it
-ships keeps its own license. Azure Linux is a trademark of
+The build tooling in this repository is under the [MIT license](LICENSE), like Azure Linux
+itself ([MIT](https://github.com/microsoft/azurelinux/blob/4.0/LICENSE)). The image keeps the
+licensing terms of Azure Linux and of the packages it ships, each under its own license. Azure Linux is a trademark of
 Microsoft; this project is not affiliated with Microsoft.
