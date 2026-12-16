@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Customize hook called by the build-libguestfs-image reusable workflow.
+# Receives the qcow2 path as $1 (converted from the upstream VHDX by the
+# shared pipeline, decompress: vhdx).
+#
+# The upstream minimal-os image targets Azure (Hyper-V Gen2, UEFI only).
+# Its exact package set is not documented, so every step below is
+# idempotent: packages already present are left as they are.
+#
+#   - cloud-init + growpart: OpenStack / Proxmox provisioning, root growth
+#   - qemu-guest-agent: filesystem freeze for snapshots, IP reporting
+#   - WALinuxAgent removed if present: it would fight cloud-init outside Azure
+#   - serial console on ttyS0, in the boot entries and /etc/default/grub
+#     (kernels installed later inherit it)
+#   - explicit default user `azurelinux` in 99_oic-distro.cfg (passwordless
+#     sudo, SSH key only), IMAGE_STANDARDS.md section C
+#
+# SELinux is enforcing on Azure Linux 4: files written by virt-customize
+# must be relabelled, hence --selinux-relabel.
+#
+# The org-wide cloud-init policy drop-in (datasource_list, disable_root,
+# ssh_pwauth=false, mount_default_fields) is injected by the reusable
+# workflow AFTER this script runs.
+
+set -euo pipefail
+
+QCOW2="${1:?usage: customize.sh <path-to-qcow2>}"
+HERE="$(dirname -- "${BASH_SOURCE[0]}")"
+
+if [[ ! -f "$QCOW2" ]]; then
+  echo "::error::qcow2 not found: $QCOW2" >&2
+  exit 1
+fi
+
+echo "[customize] target: $QCOW2"
+
+virt-customize -a "$QCOW2" \
+  --run-command 'dnf install -y cloud-init cloud-utils-growpart qemu-guest-agent openssh-server sudo' \
+  --run-command 'rpm -q cloud-init cloud-utils-growpart qemu-guest-agent openssh-server' \
+  --run-command 'if rpm -q WALinuxAgent >/dev/null 2>&1; then dnf remove -y WALinuxAgent; fi' \
+  --run-command 'systemctl enable cloud-init-local.service cloud-init.service cloud-config.service cloud-final.service sshd.service qemu-guest-agent.service' \
+  --run-command 'command -v grubby >/dev/null || { echo "grubby missing, serial console not set" >&2; exit 1; }' \
+  --run-command 'grubby --update-kernel=ALL --args="console=tty0 console=ttyS0,115200n8"' \
+  --run-command 'if [ -f /etc/default/grub ]; then grep -q "console=ttyS0" /etc/default/grub || sed -i -E "s/^(GRUB_CMDLINE_LINUX=\"[^\"]*)/\\1 console=tty0 console=ttyS0,115200n8/" /etc/default/grub; fi' \
+  --mkdir /etc/cloud/cloud.cfg.d \
+  --copy-in "$HERE/config/99_oic-distro.cfg:/etc/cloud/cloud.cfg.d/" \
+  --run-command 'rm -rf /var/cache/dnf/* /var/lib/waagent /tmp/* /var/tmp/*' \
+  --selinux-relabel
+
+echo "[customize] done"
