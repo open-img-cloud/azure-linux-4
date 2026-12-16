@@ -120,5 +120,7 @@ workflows calling the shared pipeline in
 ## License
 
 The build tooling in this repository is under [GPL-2.0](LICENSE). The image keeps the licensing
-terms of Azure Linux (each package under its own license). Azure Linux is a trademark of
+terms of Azure Linux: the distribution itself is published by Microsoft under the
+[MIT license](https://github.com/microsoft/azurelinux/blob/4.0/LICENSE), and each package it
+ships keeps its own license. Azure Linux is a trademark of
 Microsoft; this project is not affiliated with Microsoft.
