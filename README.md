@@ -20,11 +20,11 @@
   <a href="https://github.com/open-img-cloud/azure-linux-4/issues">Report an issue</a>
 </p>
 
-Azure Linux 4 cloud image (qcow2, UEFI) for **OpenStack** and **Proxmox**: Microsoft's
-official `minimal-os` base disk, Fedora-derived with kernel 6.18 LTS, verified, converted from
-VHDX and made ready for both clouds with the same rules as every
-[openimages.cloud](https://openimages.cloud) image, signed with Sigstore cosign and boot-tested
-on a real OpenStack before it is published.
+Azure Linux 4 cloud image (qcow2, UEFI) for **OpenStack** and **Proxmox**: Microsoft's official
+`minimal-os` base disk, Fedora-derived with kernel 6.18 LTS, verified, converted from VHDX and made
+ready for both clouds with the same rules as every [openimages.cloud](https://openimages.cloud)
+image, signed with Sigstore cosign and boot-tested on a real OpenStack before it becomes the
+`latest/` version.
 
 ## At a glance
 
